@@ -4,7 +4,7 @@ import { authenticateToken } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
-router.post('/', createDonation);
+router.post('/', authenticateToken, createDonation);
 router.get('/my-donations', authenticateToken, getMyDonations);
 router.get('/:reference', getDonationByReference);
 

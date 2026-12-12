@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
   Heart,
@@ -11,15 +10,9 @@ import {
 
 import { campaigns } from "../data/campaigns";
 
-
 const blockedWords = [
-  "fuck",
-  "shit",
-  "bitch",
-  "bastard",
-  "asshole",
-  "dick",
-  "motherfucker",
+  "fuck", "shit", "bitch", "bastard",
+  "asshole", "dick", "motherfucker",
 ];
 
 function containsProfanity(text: string): boolean {
@@ -34,11 +27,8 @@ function containsProfanity(text: string): boolean {
   );
 }
 
-
 function DonationForm() {
   const { id } = useParams();
-  const navigate = useNavigate();
-
   const campaign = campaigns.find(
     (item) => item.id === Number(id)
   );
@@ -48,6 +38,7 @@ function DonationForm() {
   const [email, setEmail] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [message, setMessage] = useState("");
+  const [txHash, setTxHash] = useState("");
 
   if (!campaign) {
     return (
@@ -66,69 +57,85 @@ function DonationForm() {
     100
   );
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = async (
+  event: React.FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
 
-    if (!anonymous && containsProfanity(name)) {
-      alert("Please use appropriate language in your name.");
-      return;
-    }
+  if (!anonymous && containsProfanity(name)) {
+    alert("Please use appropriate language in your name.");
+    return;
+  }
 
-    if (containsProfanity(message)) {
-      alert("Please remove inappropriate language from your message.");
-      return;
-    }
+  if (containsProfanity(message)) {
+    alert("Please remove inappropriate language from your message.");
+    return;
+  }
 
-    const donationAmount = Number(amount);
+  const donationAmount = Number(amount);
 
-    if (!Number.isFinite(donationAmount) || donationAmount <= 0) {
-      alert("Please enter a valid donation amount.");
-      return;
-    }
+  if (!Number.isFinite(donationAmount) || donationAmount <= 0) {
+    alert("Please enter a valid donation amount.");
+    return;
+  }
 
-    const donation = {
-      id: `TF-${Date.now()}`,
-      campaignId: campaign.id,
-      campaignTitle: campaign.title,
-      amount: donationAmount,
-      donorName: anonymous ? "Anonymous" : name,
-      donorEmail: email,
-      anonymous,
-      message,
-      date: new Date().toISOString(),
-      status: "demo",
-    };
+  if (!/^[a-fA-F0-9]{64}$/.test(txHash)) {
+    alert("Please enter a valid 64-character transaction hash.");
+    return;
+  }
 
-    // Save this demo donation for the dashboard.
-    const existingDonations = JSON.parse(
-      localStorage.getItem("trustfund_donations") || "[]"
+  const token = localStorage.getItem("trustfund_token");
+
+  if (!token) {
+    alert("Please login before making a donation.");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/donations",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          campaignId: campaign.id,
+          txHash,
+          donorName: anonymous ? "Anonymous" : name,
+          donorEmail: email,
+          anonymous,
+          message,
+        }),
+      }
     );
 
-    existingDonations.push(donation);
+    const result = await response.json();
 
-    localStorage.setItem(
-      "trustfund_donations",
-      JSON.stringify(existingDonations)
-    );
+    if (!response.ok) {
+      alert(result.message || "Donation verification failed.");
+      return;
+    }
 
-    // Move to the confirmation page.
-    navigate("/donation-confirmation", {
-      state: { donation },
-    });
-  };
+    alert("Donation successfully verified on Cardano Preprod!");
 
+    console.log("Verified donation:", result.donation);
+
+  } catch (error) {
+    console.error("Donation API Error:", error);
+    alert("Cannot connect to backend server.");
+  }
+};
   return (
     <main className="donation-page">
-
       <Link to={`/campaigns/${campaign.id}`} className="back-link">
         <ArrowLeft size={18} />
         Back to Campaign
       </Link>
 
       <div className="donation-layout">
-
         <section className="donation-form-section">
-
           <div className="donation-heading">
             <span className="tag">MAKE A DIFFERENCE</span>
 
@@ -143,7 +150,6 @@ function DonationForm() {
           </div>
 
           <form onSubmit={handleSubmit} className="donation-form">
-
             <div className="form-group">
               <label>Donation Amount (LKR)</label>
 
@@ -166,9 +172,7 @@ function DonationForm() {
                   <button
                     type="button"
                     key={value}
-                    className={
-                      amount === String(value) ? "active" : ""
-                    }
+                    className={amount === String(value) ? "active" : ""}
                     onClick={() => setAmount(String(value))}
                   >
                     Rs. {value.toLocaleString()}
@@ -212,7 +216,6 @@ function DonationForm() {
                 checked={anonymous}
                 onChange={(event) => setAnonymous(event.target.checked)}
               />
-
               <span>Make my donation anonymous</span>
             </label>
 
@@ -227,6 +230,18 @@ function DonationForm() {
               />
             </div>
 
+            <div className="form-group">
+              <label>Cardano Preprod Transaction Hash</label>
+
+              <input
+                type="text"
+                placeholder="Enter your transaction hash"
+                value={txHash}
+                onChange={(event) => setTxHash(event.target.value.trim())}
+                required
+              />
+            </div>
+
             <button type="submit" className="submit-donation-button">
               <Heart size={19} />
               Continue Donation
@@ -234,24 +249,17 @@ function DonationForm() {
 
             <p className="security-note">
               <Lock size={15} />
-              Demo submission only — no payment will be processed.
+              Preprod testnet only — transaction verification is not yet connected.
             </p>
-
           </form>
-
         </section>
 
         <aside className="donation-summary">
-
           <span className="tag">YOUR IMPACT</span>
 
-          <img
-            src={campaign.image}
-            alt={campaign.title}
-          />
+          <img src={campaign.image} alt={campaign.title} />
 
           <h2>{campaign.title}</h2>
-
           <p>{campaign.description}</p>
 
           <div className="summary-progress">
@@ -265,13 +273,8 @@ function DonationForm() {
             </div>
 
             <div className="summary-amounts">
-              <strong>
-                Rs. {campaign.raised.toLocaleString()}
-              </strong>
-
-              <span>
-                of Rs. {campaign.target.toLocaleString()}
-              </span>
+              <strong>Rs. {campaign.raised.toLocaleString()}</strong>
+              <span>of Rs. {campaign.target.toLocaleString()}</span>
             </div>
           </div>
 
@@ -287,14 +290,11 @@ function DonationForm() {
             <Wallet size={21} />
             <div>
               <strong>Blockchain Integration</strong>
-              <span>Transaction verification will be connected later</span>
+              <span>Cardano Preprod verification planned</span>
             </div>
           </div>
-
         </aside>
-
       </div>
-
     </main>
   );
 }

@@ -4,7 +4,7 @@
 
 export const campaigns = [
   {
-    id: 1,
+    id: 2,
     title: "Education for Children",
     description:
       "Help children access quality education, books and learning materials.",
@@ -20,7 +20,7 @@ export const campaigns = [
       "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900",
   },
   {
-    id: 2,
+    id: 3,
     title: "Clean Water Project",
     description:
       "Help rural communities gain access to safe and clean drinking water.",
@@ -36,7 +36,7 @@ export const campaigns = [
       "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=900",
   },
   {
-    id: 3,
+    id: 4,
     title: "Support Local Families",
     description:
       "Provide essential supplies and financial support to families in need.",
@@ -52,7 +52,7 @@ export const campaigns = [
       "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=900",
   },
   {
-    id: 4,
+    id: 5,
     title: "Healthcare for Everyone",
     description:
       "Help provide medical supplies and healthcare assistance to communities.",
@@ -68,7 +68,7 @@ export const campaigns = [
       "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900",
   },
   {
-    id: 5,
+    id: 6,
     title: "School Library Project",
     description:
       "Provide books and better library facilities for students.",
@@ -84,7 +84,7 @@ export const campaigns = [
       "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=900",
   },
   {
-    id: 6,
+    id: 7,
     title: "Community Food Support",
     description:
       "Support food distribution programs for vulnerable communities.",
