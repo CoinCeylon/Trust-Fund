@@ -202,4 +202,8 @@ Official GitHub repository: https://github.com/CoinCeylon/Trust-Fund
 
 ## License
 
-Add the project's agreed license here. The team should ensure the repository's license file and this section match the license selected for the UniHack submission.
+## License
+
+This project is licensed under the Apache License, Version 2.0.
+
+See the [LICENSE](LICENSE) file for the full license text.
