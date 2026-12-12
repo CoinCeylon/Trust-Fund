@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment variables (Never push secret keys or passwords to GitHub!)
+.env
+.env.local
+
+# Build output
+dist/
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
