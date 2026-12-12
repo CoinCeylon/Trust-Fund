@@ -1,16 +1,19 @@
-
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Heart, ArrowRight } from "lucide-react";
 
 type AccountType = "donor" | "fundraiser" | "both";
 
-type StoredAccount = {
+type User = {
+  id: string;
   name: string;
   email: string;
-  phone: string;
-  accountType: AccountType;
+  phone?: string;
+  role: string;
 };
+
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function Login() {
   const navigate = useNavigate();
@@ -25,9 +28,11 @@ function Login() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [accountType, setAccountType] = useState<AccountType>("donor");
-  const [error, setError] = useState("");
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
 
@@ -41,12 +46,6 @@ function Login() {
       return;
     }
 
-    const accounts: StoredAccount[] = JSON.parse(
-      localStorage.getItem("trustfund_accounts") || "[]"
-    );
-
-    let account: StoredAccount;
-
     if (mode === "register") {
       if (!name.trim()) {
         setError("Please enter your full name.");
@@ -57,42 +56,68 @@ function Login() {
         setError("Your passwords do not match.");
         return;
       }
-
-      if (accounts.some((item) => item.email.toLowerCase() === email.toLowerCase())) {
-        setError("An account with this email already exists.");
-        return;
-      }
-
-      account = {
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        phone: phone.trim(),
-        accountType,
-      };
-
-      // Demo only: stores profile details, not passwords.
-      localStorage.setItem(
-        "trustfund_accounts",
-        JSON.stringify([...accounts, account])
-      );
-    } else {
-      const existingAccount = accounts.find(
-        (item) => item.email.toLowerCase() === email.trim().toLowerCase()
-      );
-
-      if (!existingAccount) {
-        setError("No demo account was found with this email. Please create an account first.");
-        return;
-      }
-
-      account = existingAccount;
     }
 
-    // Demo session only. This does not verify credentials securely.
-    sessionStorage.setItem("trustfund_current_user", JSON.stringify(account));
-    window.dispatchEvent(new Event("trustfund-auth-change"));
+    setLoading(true);
 
-    navigate("/dashboard");
+    try {
+      const endpoint =
+        mode === "register" ? "/api/auth/register" : "/api/auth/login";
+
+      const body =
+        mode === "register"
+          ? {
+              name: name.trim(),
+              email: email.trim().toLowerCase(),
+              phone: phone.trim(),
+              password,
+              accountType,
+            }
+          : {
+              email: email.trim().toLowerCase(),
+              password,
+            };
+
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Authentication failed.");
+      }
+
+      if (!data.token || !data.user) {
+        throw new Error("Invalid response from server.");
+      }
+
+      const user: User = data.user;
+
+      // Store authentication token and user session.
+      localStorage.setItem("trustfund_token", data.token);
+      sessionStorage.setItem(
+        "trustfund_current_user",
+        JSON.stringify(user)
+      );
+
+      // Notify other components about authentication changes.
+      window.dispatchEvent(new Event("trustfund-auth-change"));
+
+      navigate("/dashboard");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to connect to the server."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -110,8 +135,16 @@ function Login() {
 
         <div className="auth-card">
           <div className="auth-heading">
-            <span className="auth-eyebrow">YOUR TRUSTED GIVING PLATFORM</span>
-            <h1>{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+            <span className="auth-eyebrow">
+              YOUR TRUSTED GIVING PLATFORM
+            </span>
+
+            <h1>
+              {mode === "login"
+                ? "Welcome back"
+                : "Create your account"}
+            </h1>
+
             <p>
               {mode === "login"
                 ? "Sign in to continue your journey with TrustFund."
@@ -153,7 +186,7 @@ function Login() {
                     type="text"
                     placeholder="Enter your full name"
                     value={name}
-                    onChange={(event) => setName(event.target.value)}
+                    onChange={(e) => setName(e.target.value)}
                     required
                   />
                 </div>
@@ -165,7 +198,7 @@ function Login() {
                     type="tel"
                     placeholder="Enter your phone number"
                     value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
+                    onChange={(e) => setPhone(e.target.value)}
                     required
                   />
                 </div>
@@ -175,15 +208,18 @@ function Login() {
                   <select
                     id="accountType"
                     value={accountType}
-                    onChange={(event) =>
-                      setAccountType(event.target.value as AccountType)
+                    onChange={(e) =>
+                      setAccountType(e.target.value as AccountType)
                     }
                   >
                     <option value="donor">Donor</option>
                     <option value="fundraiser">Fundraiser</option>
                     <option value="both">Donor + Fundraiser</option>
                   </select>
-                  <small>You can donate and fundraise using the same account.</small>
+
+                  <small>
+                    You can donate and fundraise using the same account.
+                  </small>
                 </div>
               </>
             )}
@@ -195,23 +231,25 @@ function Login() {
                 type="email"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
 
             <div className="auth-field">
               <label htmlFor="password">Password</label>
+
               <div className="auth-password-wrapper">
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={8}
                 />
+
                 <button
                   type="button"
                   className="auth-eye-button"
@@ -226,16 +264,18 @@ function Login() {
             {mode === "register" && (
               <div className="auth-field">
                 <label htmlFor="confirmPassword">Confirm Password</label>
+
                 <div className="auth-password-wrapper">
                   <input
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="Confirm your password"
                     value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     minLength={8}
                   />
+
                   <button
                     type="button"
                     className="auth-eye-button"
@@ -263,7 +303,7 @@ function Login() {
                 <button
                   type="button"
                   onClick={() =>
-                    setError("Password recovery will be available when backend authentication is connected.")
+                    setError("Password recovery is not available yet.")
                   }
                 >
                   Forgot password?
@@ -273,9 +313,18 @@ function Login() {
 
             {error && <div className="auth-error">{error}</div>}
 
-            <button type="submit" className="auth-submit">
-              {mode === "login" ? "Sign In" : "Create Account"}
-              <ArrowRight size={19} />
+            <button
+              type="submit"
+              className="auth-submit"
+              disabled={loading}
+            >
+              {loading
+                ? "Please wait..."
+                : mode === "login"
+                  ? "Sign In"
+                  : "Create Account"}
+
+              {!loading && <ArrowRight size={19} />}
             </button>
           </form>
 
