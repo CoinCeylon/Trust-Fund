@@ -1,4 +1,5 @@
 import express from 'express';
+import cardanoRoutes from './routes/cardano.routes.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes.js';
@@ -27,6 +28,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/campaigns', campaignRoutes);
 app.use('/api/donations', donationRoutes);
+app.use('/api/cardano', cardanoRoutes);
 app.use('/api/applications', applicationRoutes);
 
 export default app;

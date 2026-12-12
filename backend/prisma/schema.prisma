@@ -7,6 +7,80 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         Role          @default(DONOR)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  applications Application[]
+  donations    Donation[]
+
+  @@map("users")
+}
+
+model Campaign {
+  id              Int            @id @default(autoincrement())
+  title           String
+  description     String
+  story           String
+  category        String
+  raised          Float          @default(0)
+  target          Float
+  supportersCount Int            @default(0)
+  organizer       String
+  location        String
+  image           String
+  status          CampaignStatus @default(ACTIVE)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  donations       Donation[]
+
+  @@map("campaigns")
+}
+
+model Donation {
+  id         String         @id
+  campaignId Int
+  donorId    String?
+  amount     Float
+  currency   String         @default("LKR")
+  donorName  String
+  donorEmail String
+  anonymous  Boolean        @default(false)
+  message    String?
+  status     DonationStatus @default(SUCCESS)
+  txHash     String?        @unique
+  createdAt  DateTime       @default(now())
+  campaign   Campaign       @relation(fields: [campaignId], references: [id])
+  donor      User?          @relation(fields: [donorId], references: [id])
+
+  @@map("donations")
+}
+
+model Application {
+  id              String            @id @default(uuid())
+  reference       String            @unique
+  applicantId     String?
+  type            ApplicationType
+  applicantData   Json
+  beneficiaryData Json?
+  causeData       Json
+  financialData   Json
+  supportingFiles String[]
+  status          ApplicationStatus @default(PENDING)
+  reviewNotes     String?
+  reviewedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  applicant       User?             @relation(fields: [applicantId], references: [id])
+
+  @@map("applications")
+}
+
 enum Role {
   DONOR
   FUNDRAISER
@@ -38,79 +112,4 @@ enum DonationStatus {
   PENDING
   SUCCESS
   FAILED
-}
-
-model User {
-  id           String        @id @default(uuid())
-  email        String        @unique
-  passwordHash String
-  fullName     String
-  phone        String?
-  role         Role          @default(DONOR)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-
-  donations    Donation[]
-  applications Application[]
-
-  @@map("users")
-}
-
-model Campaign {
-  id              Int            @id @default(autoincrement())
-  title           String
-  description     String
-  story           String         @db.Text
-  category        String
-  raised          Float          @default(0)
-  target          Float
-  supportersCount Int            @default(0)
-  organizer       String
-  location        String
-  image           String
-  status          CampaignStatus @default(ACTIVE)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-
-  donations       Donation[]
-
-  @@map("campaigns")
-}
-
-model Donation {
-  id            String         @id
-  campaignId    Int
-  campaign      Campaign       @relation(fields: [campaignId], references: [id])
-  donorId       String?
-  donor         User?          @relation(fields: [donorId], references: [id])
-  amount        Float
-  donorName     String
-  donorEmail    String
-  anonymous     Boolean        @default(false)
-  message       String?
-  status        DonationStatus @default(SUCCESS)
-  txHash        String?
-  createdAt     DateTime       @default(now())
-
-  @@map("donations")
-}
-
-model Application {
-  id                 String            @id @default(uuid())
-  reference          String            @unique
-  applicantId        String?
-  applicant          User?             @relation(fields: [applicantId], references: [id])
-  type               ApplicationType
-  applicantData      Json
-  beneficiaryData    Json?
-  causeData          Json
-  financialData      Json
-  supportingFiles    String[]
-  status             ApplicationStatus @default(PENDING)
-  reviewNotes        String?
-  reviewedAt         DateTime?
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
-
-  @@map("applications")
 }

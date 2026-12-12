@@ -214,6 +214,7 @@ export default Navbar;
 
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import WalletConnect from "./WalletConnect";
 import {
   Heart,
   Menu,
@@ -327,6 +328,7 @@ function Navbar() {
             </Link>
           );
         })}
+        <WalletConnect />
 
         {!currentUser ? (
           <Link
