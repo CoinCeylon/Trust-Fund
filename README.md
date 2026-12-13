@@ -63,7 +63,7 @@ These are the project's intended sustainability goals. Further development, main
 - The frontend Register and Login form has been connected to the backend API.
 - A test account was successfully created through the website.
 
-**Current testing note:** Registration has been tested successfully. A separate login test and authenticated-session verification are still to be completed.
+**Current testing note:** Registration and login have been tested successfully. Authenticated-session verification has also been tested successfully.
 
 ### Campaigns
 - Campaign data is served through the backend API.
@@ -198,7 +198,7 @@ Do not use mainnet funds for development testing. Always verify the receiving ad
 | Express backend | Implemented and runs locally |
 | PostgreSQL + Prisma | Configured; campaign API is returning database records |
 | Public registration | Connected to backend; test registration succeeded |
-| Login | Connected to backend; separate login test pending |
+| Login | Connected to backend; tested successfully |
 | JWT authentication | Backend endpoints and middleware implemented |
 | Campaign API | Working locally |
 | Cardano Preprod verification | Implemented; test transaction verification available |
