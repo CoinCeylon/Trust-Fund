@@ -225,3 +225,7 @@ Official GitHub repository: https://github.com/CoinCeylon/Trust-Fund
 This project is licensed under the Apache License, Version 2.0.
 
 See the [LICENSE](LICENSE) file for the full license text.
+
+## Demo Video
+
+[Watch the TrustFund Demo](https://youtu.be/ZM3A7QxuKvY)
