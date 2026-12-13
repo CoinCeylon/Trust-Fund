@@ -8,6 +8,26 @@ TrustFund is a transparent donation platform being developed for **UniHack 2026*
 
 TrustFund is intended to let public users create accounts, sign in, browse fundraising campaigns, and make donations. The backend stores user and donation records, while Cardano Preprod transaction verification is used during the current donation workflow.
 
+## Target Audience
+
+TrustFund is designed for:
+
+- Individuals who want to support fundraising campaigns.
+- Charitable organizations and community fundraising groups.
+- Campaign organizers who need a platform to present their fundraising activities.
+- Donors who value transparency and transaction verification.
+
+## Sustainability
+
+TrustFund aims to support sustainable and transparent digital fundraising by:
+
+- Using blockchain transaction verification to improve donation transparency.
+- Providing a centralized platform for managing campaign and donation information.
+- Using open-source technologies to support future development and improvements.
+- Creating opportunities to extend the platform with additional campaigns and community-focused features.
+
+These are the project's intended sustainability goals. Further development, maintenance, and deployment planning will be required for long-term operation.
+
 ## Technology Stack
 
 ### Frontend
@@ -199,8 +219,6 @@ Do not use mainnet funds for development testing. Always verify the receiving ad
 ## Repository
 
 Official GitHub repository: https://github.com/CoinCeylon/Trust-Fund
-
-## License
 
 ## License
 
